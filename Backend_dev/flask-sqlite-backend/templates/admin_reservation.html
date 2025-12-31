@@ -1,0 +1,2741 @@
+{% extends "base.html" %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Device Reservation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+    :root {
+        --primary-bg: #121212;
+        --secondary-bg: #1e1e1e;
+        --accent-orange: #ff6a00;
+        --accent-blue: #1281d6;
+        --text-primary: #1281d6;
+        --text-secondary: #cccccc;
+        --border-color: #333333;
+        --table-header-bg: #ff6a00;
+        --table-row-odd: #1a1a1a;
+        --table-row-even: #222222;
+    }
+
+    body {
+        background-color: var(--primary-bg);
+        color: var(--text-primary);
+    }
+
+    .card-body {
+        color: #cccccc;
+    }
+
+    .card {
+        background-color: var(--secondary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .card-header {
+        background-color: var(--table-header-bg);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .flatpickr-input {
+        background-color: #000 !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary) !important;
+        padding-left: 45px !important;
+    }
+    
+    .flatpickr-calendar {
+        background-color: var(--secondary-bg) !important;
+        border: 1px solid var(--border-color) !important;
+        box-shadow: 0 0 10px rgba(0,0,0,0.5) !important;
+    }
+    
+    .flatpickr-day {
+        color: var(--text-primary) !important;
+    }
+    
+    .flatpickr-day.selected, 
+    .flatpickr-day.selected:hover {
+        background: var(--accent-orange) !important;
+        border-color: var(--accent-orange) !important;
+        color: #000 !important;
+    }
+    
+    .flatpickr-day.today {
+        border-color: var(--accent-blue) !important;
+    }
+    
+    .flatpickr-day:hover {
+        background: var(--primary-bg) !important;
+    }
+    
+    .flatpickr-time input {
+        color: var(--text-primary) !important;
+    }
+    
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-weekdays,
+    .flatpickr-weekday {
+        color: var(--text-primary) !important;
+        fill: var(--text-primary) !important;
+    }
+    
+    .flatpickr-current-month .numInputWrapper span.arrowUp:after {
+        border-bottom-color: var(--text-primary) !important;
+    }
+    
+    .flatpickr-current-month .numInputWrapper span.arrowDown:after {
+        border-top-color: var(--text-primary) !important;
+    }
+
+    .table {
+        color: var(--text-primary);
+    }
+
+    .table thead th {
+        background-color: var(--table-header-bg);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table tbody tr {
+        background-color: var(--table-row-odd);
+    }
+
+    .table tbody tr:nth-of-type(even) {
+        background-color: var(--table-row-even);
+    }
+
+    .btn-primary {
+        background-color: var(--accent-orange);
+        border-color: var(--accent-orange);
+        color: #000;
+    }
+
+    .btn-outline-secondary {
+        color: var(--accent-blue);
+        border-color: var(--accent-blue);
+    }
+
+    .btn-outline-danger {
+        color: var(--accent-orange);
+        border-color: var(--accent-orange);
+    }
+
+    .orange-btn {
+        background-color: #ff6a00;
+        color: white;
+        border: 1px solid #ff6a00;
+    }
+
+    .orange-btn:hover {
+        background-color: #e65c00;
+        border-color: #e65c00;
+    }
+
+
+    .filter-container {
+        background-color: var(--secondary-bg);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+    }
+
+    .form-control, .form-select {
+        background-color: #000;
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+    .action-buttons .btn {
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+
+    .status-badge {
+        font-size: 0.8rem;
+        padding: 0.35em 0.65em;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-expired {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .badge-active {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .badge-upcoming {
+        background-color: var(--accent-blue);
+        color: white;
+    }
+
+    .scrollable-table {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .scrollable-table thead th {
+        position: sticky;
+        top: 0;
+        background-color: var(--table-header-bg) !important;
+        z-index: 10;
+    }
+
+    .input-icon-group {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--accent-orange);
+        z-index: 5;
+    }
+
+    .form-control-lg {
+        padding-left: 45px;
+    }
+
+    .form-label {
+        color: #1281d6;
+    }
+
+    .reservation-card {
+        border-radius: 10px;
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+        background-color: var(--secondary-bg);
+        border: 1px solid var(--border-color);
+    }
+
+    .reservation-header {
+        border-bottom: 1px solid var(--border-color);
+        padding: 1rem 1.5rem;
+    }
+
+    .btn-reserve {
+        background-color: #ff6a00;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-reserve:hover {
+        background-color: #1281d6 !important;
+        border-color: #1281d6 !important;
+        color: white !important;
+    }
+    
+    .table-secondary {
+        background-color: rgba(108, 117, 125, 0.1) !important;
+    }
+
+    .table-success {
+        background-color: rgba(40, 167, 69, 0.1) !important;
+    }
+
+    .sortable {
+        cursor: pointer;
+    }
+
+    .sortable:hover {
+        color:#ffffff
+    }
+
+    .sorted-asc::after, .sorted-desc::after {
+        margin-left: 5px;
+    }
+
+    .sorted-asc::after {
+        content: "↑";
+        color: var(--accent-orange);
+    }
+
+    .sorted-desc::after {
+        content: "↓";
+        color: var(--accent-orange);
+    }
+
+    .admin-cancel-btn {
+        transition: all 0.3s;
+    }
+
+    .admin-cancel-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+    }
+
+    .welcome-text {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+    }
+
+    .welcome-text span {
+        color: var(--accent-orange);
+        font-weight: 600;
+    }
+
+    .mb-4 {
+        width: 100%;
+    }
+    
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        overflow-y: auto;
+        padding: 20px;
+    }
+    
+    .overlay-content {
+        background-color: var(--secondary-bg);
+        border-radius: 10px;
+        padding: 20px;
+        max-width: 1200px;
+        margin: 20px auto;
+        border: 1px solid var(--border-color);
+    }
+    
+    .overlay-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .close-overlay {
+        color: var(--accent-orange);
+        font-size: 28px;
+        cursor: pointer;
+    }
+    
+    .device-tabs {
+        margin-bottom: 20px;
+    }
+    
+    .device-tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        background-color: var(--primary-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+    
+    .device-tab.active {
+        background-color: var(--accent-orange);
+        color: #000;
+    }
+    
+   .server-rack-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.device-group {
+    margin-bottom: 2rem;
+}
+
+.device-group h5 {
+    margin-bottom: 1rem;
+    color: #333;
+    font-weight: 600;
+}
+
+.device-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+    .server-rack {
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 15px;
+        width: 300px;
+        position: relative;
+    }
+
+    .rack-label {
+        position: absolute;
+        top: -10px;
+        left: 15px;
+        background-color: #ff6a00;
+        color: #000;
+        padding: 0 10px;
+        font-weight: bold;
+        border-radius: 3px;
+    }
+
+    .rack-units {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .rack-row {
+        display: flex;
+        gap: 5px;
+        height: 80px;
+    }
+
+    .device-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background-color: rgb(16, 15, 15);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+
+    .device-details-container {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 80%;
+        max-width: 800px;
+        background-color: var(--secondary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 20px;
+        z-index: 1050;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .device-details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .close-details {
+        color: var(--accent-orange);
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .device-details-content {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .device-detail-item {
+        margin-bottom: 10px;
+    }
+
+    .device-detail-label {
+        font-weight: bold;
+        color: var(--accent-orange);
+        margin-bottom: 5px;
+    }
+
+    .device-detail-value {
+        color: var(--text-secondary);
+    }
+
+    .device-card.selected {
+        border: 2px solid var(--accent-orange);
+        background-color: rgba(255, 106, 0, 0.1);
+    }
+
+    .device-card.booked {
+        opacity: 0.6;
+        cursor: not-allowed;
+        border-color: #dc3545 !important;
+    }
+
+    .device-card.booked:hover {
+        transform: none !important;
+        border-color: #dc3545 !important;
+    }
+
+    .device-card .device-front,
+    .device-card .device-back {
+        transition: all 0.3s;
+        backface-visibility: hidden;
+    }
+        
+        .device-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .device-card.available:hover {
+        border-color: #28a745;
+    }
+
+    .device-card.fully-booked {
+        opacity: 0.7;
+    }
+
+    .device-card.disabled {
+        cursor: not-allowed;
+    }
+
+    .device-name {
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .device-status {
+        font-size: 0.9rem;
+    }
+
+    /* Pagination Controls */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 1rem;
+    }
+
+    .pagination {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .page-item {
+        list-style: none;
+    }
+
+    .page-link {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #dee2e6;
+        color: #007bff;
+        text-decoration: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .page-link:hover {
+        background-color: #e9ecef;
+    }
+
+    .page-item.active .page-link {
+        background-color: #007bff;
+        color: white;
+        border-color: #007bff;
+    }
+
+    .page-item.disabled .page-link {
+        color: #6c757d;
+        pointer-events: none;
+        background-color: #fff;
+        border-color: #dee2e6;
+    }
+    .device-card .device-back {
+        display: none !important; /* Completely hide the back side */
+    }
+
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        position: absolute;
+        top: 5px;
+        right: 5px;
+    }
+
+    .status-indicator.available {
+        background-color: #28a745;
+        box-shadow: 0 0 5px #28a745;
+    }
+
+    .status-indicator.booked {
+        background-color: #dc3545;
+        box-shadow: 0 0 5px #dc3545;
+    }
+
+    .confirm-selection {
+        margin-top: 20px;
+        text-align: center;
+    }
+    
+    .quick-select-buttons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .quick-select-btn {
+        padding: 5px 10px;
+        font-size: 0.85rem;
+    }
+    
+    .driver-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        align-items: center;
+        margin-top: 20px;
+    }
+
+    .driver-grid::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 0;
+}
+
+.driver-grid {
+    display: grid;
+    grid-template-areas:
+        "driver driver driver driver"
+        ". driver driver .";
+    grid-template-columns: repeat(4, 1fr);
+    justify-items: center;
+    row-gap: 30px;
+    column-gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.driver-card:nth-child(1) { grid-area: 1 / 1; }
+.driver-card:nth-child(2) { grid-area: 1 / 2; }
+.driver-card:nth-child(3) { grid-area: 1 / 3; }
+.driver-card:nth-child(4) { grid-area: 1 / 4; }
+.driver-card:nth-child(5) { grid-area: 2 / 2; }
+.driver-card:nth-child(6) { grid-area: 2 / 3; }
+/* Add more nth-child rules if you have more than 6 drivers */
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .driver-grid {
+        grid-template-areas:
+            "driver driver"
+            "driver driver"
+            "driver driver";
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .driver-card:nth-child(n) {
+        grid-area: auto !important;
+    }
+    
+    .driver-card {
+        width: 150px;
+        min-height: 130px;
+    }
+}
+    
+    .driver-card {
+        width: 100%;
+        min-height: 160px;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 150px;
+        border: 1px solid #333;
+        transition: all 0.3s ease, transform 0.5s ease;
+    }
+    
+    .driver-card:hover {
+        border-color: #1281d6;
+        transform: translateY(-3px);
+    }
+    
+    .driver-card.selected {
+        border: 2px solid var(--accent-orange) !important;
+        background-color: rgba(255, 106, 0, 0.1);
+        box-shadow: 0 0 10px rgba(255, 106, 0, 0.2);
+        transform: scale(0.95);
+        opacity: 0.7;
+    }
+    
+    .driver-card:hover:not(.selected) {
+     border-color: #1281d6;
+     }
+    
+    .driver-icon {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        color: #1281d6;
+    }
+    
+    .driver-name {
+        font-weight: 500;
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+    }
+    
+    .driver-ip {
+        font-size: 0.85rem;
+        color: #cccccc;
+        word-break: break-all;
+        background-color: rgba(0,0,0,0.3);
+        padding: 3px 8px;
+        border-radius: 4px;
+        margin-top: 5px;
+    }
+    
+    .driver-card.selected {
+        border: 2px solid #ff6a00;
+        background-color: rgba(255, 106, 0, 0.1);
+    }
+
+    .driver-card.selected .driver-ip {
+        background-color: rgba(255, 106, 0, 0.2);
+    }
+
+    .selected-drivers-container {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #1a1a1a;
+        border-radius: 5px;
+        border: 1px solid #333;
+    }
+    
+    .selected-drivers-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .selected-driver-badge {
+        background-color: rgba(255, 106, 0, 0.2);
+        border: 1px solid #ff6a00;
+        border-radius: 20px;
+        padding: 5px 10px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .remove-driver-btn {
+        background: none;
+        border: none;
+        color: #ff6a00;
+        cursor: pointer;
+        padding: 0;
+        font-size: 0.8rem;
+    }
+    
+    .driver-selection-summary {
+        margin-top: 20px;
+        padding: 15px;
+        background-color: #1a1a1a;
+        border-radius: 5px;
+        border: 1px solid #333;
+    }
+
+    /* Devices Grid Layout */
+    .devices-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+    }
+
+    .device-row {
+        display: flex;
+        gap: 15px;
+        width: 100%;
+    }
+
+    .device-card {
+        flex: 1;
+        height: 120px;
+        perspective: 1000px;
+        transform-style: preserve-3d;
+        transition: all 0.3s;
+        border-radius: 8px;
+        overflow: hidden;
+        min-width: 0;
+    }
+
+    .device-front, .device-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        padding: 15px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: rgb(17, 1, 1);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .device-details {
+        font-size: 0.8rem;
+        text-align: left;
+        width: 100%;
+    }
+
+    /* Status Indicators */
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: 8px;
+    }
+
+    .status-indicator.available {
+        background-color: #28a745;
+    }
+
+    .status-indicator.booked {
+        background-color: #dc3545;
+    }
+
+    .device-card.booked {
+        opacity: 0.7;
+    }
+
+
+    /* Booked Devices Grid */
+    .booked-devices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .booked-device-card {
+        background: white;
+        border-radius: 5px;
+        padding: 15px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .booked-device-card h5 {
+        margin-top: 0;
+        color: #dc3545;
+    }
+
+    /* Loading and Error States */
+    .loading-message, .error-message {
+        text-align: center;
+        padding: 30px;
+        font-size: 1.1rem;
+    }
+
+    .loading-message i {
+        margin-right: 10px;
+    }
+
+    .error-message {
+        color: #dc3545;
+    }
+
+    /* Overlay for details */
+    .details-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.7);
+        z-index: 1040;
+        display: none;
+    }
+
+    .backToDevicesBtn {
+        background-color: transparent;
+        border-color: #1281d6;
+        color: #1281d6;
+        transition: all 0.3s;
+    }
+
+    .backToDevicesBtn:hover {
+        background-color: rgba(18, 129, 214, 0.1);
+    }
+
+    .text-muted {
+    color: #ff6a00!important;
+    }
+
+    @keyframes floatUp {
+        0% {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(-100px) scale(0.8);
+            opacity: 0;
+        }
+    }
+
+    @keyframes fadeIn {
+        0% {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .spaced-bottom {
+        margin-bottom: 15px; /* or any px/rem value you prefer */
+    }
+
+    .btn-outline-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: transparent;
+    }
+
+    .launch-btn:not(:disabled):hover {
+        background-color: #0d6efd;
+        color: white;
+    }
+
+    .booked-devices-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.booked-device-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1rem;
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.booked-device-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+
+.booked-device-card-title {
+    font-weight: 600;
+    margin: 0;
+}
+
+.booked-device-card-status {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+}
+
+.booked-device-card-body {
+    font-size: 0.9rem;
+}
+
+.booked-device-card-row {
+    display: flex;
+    margin-bottom: 0.5rem;
+}
+
+.booked-device-card-label {
+    font-weight: 500;
+    width: 100px;
+    color: #6c757d;
+}
+
+.booked-device-card-value {
+    flex: 1;
+}
+
+.booked-device-card-footer {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.filter-container {
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.filter-container label {
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.filter-container input {
+    background-color: #000;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.filter-container input:focus {
+    border-color: var(--accent-orange);
+    box-shadow: 0 0 0 0.25rem rgba(255, 106, 0, 0.25);
+}
+
+/* Style for both clear buttons */
+#clearFilter,
+#clearBookedFilter {
+    border-radius: 0.375rem; /* Match Bootstrap's default border radius */
+    border: 1px solid var(--accent-blue); /* Match your theme */
+    color: var(--accent-blue);
+    background-color: transparent;
+    transition: all 0.3s ease;
+}
+
+#clearFilter:focus,
+#clearBookedFilter:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(18, 129, 214, 0.25); /* Bootstrap-style blue glow */
+}
+
+#clearFilter:hover,
+#clearBookedFilter:hover {
+    background-color: rgba(18, 129, 214, 0.1);
+    border-color: var(--accent-blue);
+}
+
+
+/* Driver Sections Layout */
+.driver-section {
+    margin-bottom: 2rem;
+}
+
+.driver-section h5 {
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.driver-cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Driver Card Styles */
+.driver-card {
+    width: 220px;
+    min-height: 160px;
+    background-color: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.3s ease;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.driver-card.available {
+    border-left: 4px solid var(--accent-blue);
+}
+
+.driver-card.booked {
+    border-left: 4px solid var(--accent-orange);
+    opacity: 0.8;
+}
+
+.driver-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.driver-card.booked:hover {
+    transform: none;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.driver-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.driver-ip {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    background-color: rgba(0, 0, 0, 0.3);
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    word-break: break-all;
+    margin: 0.5rem 0;
+}
+
+.driver-status {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    text-align: center;
+    margin-top: 0.5rem;
+}
+
+.driver-status.available {
+    background-color: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+}
+
+.driver-status.booked {
+    background-color: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+}
+
+.booking-info {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.booking-slot {
+    padding: 0.3rem;
+    margin-bottom: 0.3rem;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.booking-slot .badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+    .driver-card {
+        width: calc(50% - 0.5rem);
+    }
+}
+
+@media (max-width: 768px) {
+    .driver-card {
+        width: 100%;
+    }
+    
+    .driver-section h5 {
+        font-size: 1rem;
+    }
+}
+
+/* Add this to your existing CSS */
+.driver-sections-container {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+}
+
+
+@media (max-width: 992px) {
+    .driver-sections-container {
+        flex-direction: column;
+    }
+}
+
+/* Device Type Icons */
+.device-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent-orange);
+}
+
+.rutomatrix-icon {
+    color: #1281d6;
+}
+
+.pulse-icon {
+    background-image: url('/static/images/pulse-icon.png');
+    background-repeat: no-repeat;
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    filter: brightness(0) saturate(100%) invert(31%) sepia(98%) saturate(1239%) hue-rotate(176deg) brightness(91%) contrast(89%);
+}
+
+.ct-icon {
+    color: #ffc107;
+}
+
+.pc-icon {
+    color: #17a2b8;
+}
+
+.other-icon {
+    color: #6c757d;
+}
+
+</style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Admin Device Reservation</h1>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card reservation-card mb-4">
+            <div class="card-header reservation-header">
+                <h5 class="mb-0"><i class="fas fa-calendar-plus me-2"></i>Create New Reservation</h5>
+            </div>
+            <div class="card-body">
+                <form id="reservationForm" class="reservation-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="row g-3">
+                        <!-- Start Time -->
+                        <div class="col-md-6">
+                            <label for="start_time" class="form-label">Start Time</label>
+                            <div class="input-icon-group">
+                                <i class="fas fa-clock input-icon"></i>
+                                <input type="text" class="form-control form-control-lg flatpickr-input" id="start_time" 
+                                       name="start_time" placeholder="Select start time" required
+                                       data-min-date="{{ now.strftime('%Y-%m-%d %H:%M') }}">
+                            </div>
+                            <div class="quick-select-buttons mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="30">+30 min</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="60">+1 hour</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="120">+2 hours</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="180">+3 hours</button>
+                            </div>
+                        </div>
+                        
+                        <!-- End Time -->
+                        <div class="col-md-6">
+                            <label for="end_time" class="form-label">End Time</label>
+                            <div class="input-icon-group">
+                                <i class="fas fa-clock input-icon"></i>
+                                <input type="text" class="form-control form-control-lg flatpickr-input" id="end_time" 
+                                       name="end_time" placeholder="Select end time" required
+                                       data-min-date="{{ now.strftime('%Y-%m-%d %H:%M') }}">
+                            </div>
+
+                
+                            <div class="quick-select-buttons mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="30">+30 min</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="60">+1 hour</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="120">+2 hours</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary quick-select-btn" data-minutes="180">+3 hours</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="button" id="bookReservationBtn" class="btn btn-reserve">
+                            <i class="fas fa-calendar-check me-2"></i>Book Reservation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+                <div id="deviceSelectionOverlay" class="overlay">
+                    <div class="overlay-content">
+                        <div class="overlay-header">
+                            <h3>Select a Device for Your Reservation</h3>
+                            <span class="close-overlay">&times;</span>
+                        </div>
+                        
+                        <div class="device-tabs d-flex">
+                            <div class="device-tab active" data-tab="available">Available Devices</div>
+                            <div class="device-tab" data-tab="booked">Booked Devices</div>
+                        </div>
+                        
+                        <div class="tab-content">
+                            <!-- Available Devices Tab (unchanged) -->
+                            <div id="available-devices" class="tab-pane active">
+    <div class="filter-container mb-3">
+        <div class="row">
+            <div class="col-md-6">
+                <label for="deviceFilter" class="form-label">Filter by Device ID</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="deviceFilter" placeholder="Enter device ID...">
+                    <button class="btn btn-outline-secondary" type="button" id="clearFilter">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="server-rack-container">
+        <!-- Loading message - will be replaced with dynamic content -->
+        <div class="loading-message">
+            <i class="fas fa-spinner fa-spin"></i> Loading devices...
+        </div>
+    </div>
+</div>
+                            
+                            <!-- Booked Devices Tab (simplified without table) -->
+                            <!-- Booked Devices Tab (with device ID filter) -->
+<div id="booked-devices" class="tab-pane">
+    <div class="filter-container mb-3">
+        <div class="row">
+            <div class="col-md-6">
+                <label for="bookedDeviceFilter" class="form-label">Filter by Device ID</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="bookedDeviceFilter" placeholder="Enter device ID...">
+                    <button class="btn btn-outline-secondary" type="button" id="clearBookedFilter">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="server-rack-container">
+        <div class="booked-devices-cards" id="bookedDevicesCards">
+            <!-- Booked device cards will be populated here -->
+            <div class="loading-message">
+                <i class="fas fa-spinner fa-spin"></i> Loading booked devices...
+            </div>
+        </div>
+    </div>
+</div>
+
+                        </div>
+                        
+                        <div class="confirm-selection">
+                        </div>
+                    </div>
+                </div>
+
+
+        <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+            <div id="cancelToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="toast-header bg-success text-white">
+                    <strong class="me-auto">Success</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+                <div class="toast-body" id="toastMessage"></div>
+            </div>
+        </div>
+
+
+         <div id="driverSelectionOverlay" class="overlay">
+        <div class="overlay-content">
+            <div class="overlay-header">
+                <div>
+                    <button id="backToDevicesBtn" class="btn btn-sm orange-btn me-2 spaced-bottom">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </button>
+                    <h3>Select Drivers for Device: <span id="selectedDeviceName"></span></h3>
+                </div>
+                <span class="close-overlay">&times;</span>
+            </div>
+
+            <div class="driver-grid">
+                <!-- Driver cards will be populated here by JavaScript -->
+            </div>
+
+            <div class="driver-selection-summary">
+                <h5>Selected Drivers (<span id="selectedDriversCount">0</span>)</h5>
+                <div id="selectedDriversList" class="selected-drivers-list">
+                    <div class="text-muted">No drivers selected</div>
+                </div>
+            </div>
+            
+            <div class="confirm-selection">
+                <button id="confirmDriverSelectionBtn" class="btn btn-reserve">
+                    <i class="fas fa-check me-2"></i>Confirm Driver Selection
+                </button>
+            </div>
+        </div>
+    </div>
+
+        <!-- Device Details Container -->
+        <div id="deviceDetailsContainer" class="device-details-container">
+            <div class="device-details-header">
+                <h4 id="deviceDetailsTitle">Device Details</h4>
+                <span class="close-details">&times;</span>
+            </div>
+            <div class="device-details-content" id="deviceDetailsContent">
+                <!-- Device details will be populated here -->
+            </div>
+        </div>
+        <div id="detailsOverlay" class="details-overlay"></div>
+
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center"
+             style="background-color: #1e1e1e; color: #1281d6;">
+                        <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Your Reservations</h5>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <select id="entriesPerPage" class="form-select form-select-sm">
+                                    <option value="5">5 entries</option>
+                                    <option value="10" selected>10 entries</option>
+                                    <option value="25">25 entries</option>
+                                    <option value="50">50 entries</option>
+                                </select>
+                            </div>
+                            <div class="input-group input-group-sm" style="width: 200px;">
+                                <input type="text" id="reservationSearch" class="form-control" placeholder="Search...">
+                                <button class="btn btn-outline-light" type="button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="scrollable-table">
+                            <table id="reservationsTable" class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="sortable" data-sort="device">
+                                            Device <i class="fas fa-sort float-end mt-1"></i>
+                                        </th>
+                                        <th class="sortable" data-sort="ipType">
+                                            IP Type <i class="fas fa-sort float-end mt-1"></i>
+                                        </th>
+                                        <th class="sortable" data-sort="startTime">
+                                            Start <i class="fas fa-sort float-end mt-1"></i>
+                                        </th>
+                                        <th class="sortable" data-sort="endTime">
+                                            End <i class="fas fa-sort float-end mt-1"></i>
+                                        </th>
+                                        <th class="sortable" data-sort="status">
+                                            Status <i class="fas fa-sort float-end mt-1"></i>
+                                        </th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                    <tbody id="reservationsBody">
+                        {% for res in user_reservations %}
+                        <tr class="{% if res.end_time < now %}table-secondary{% elif res.start_time <= now <= res.end_time %}table-success{% endif %}"
+                            data-device="{{ res.device_id|lower }}"
+                            data-ip-type="{{ res.ip_type|lower }}"
+                            data-start-time="{{ res.start_time.timestamp() }}"
+                            data-end-time="{{ res.end_time.timestamp() }}"
+                            data-status="{% if res.end_time < now %}expired{% elif res.start_time <= now <= res.end_time %}active{% else %}upcoming{% endif %}">
+                            <td>{{ res.device_id }}</td>
+                            <td>
+                                {% for ip_type in res.ip_type.split(',') %}
+                                    <span class="badge bg-info me-1">{{ ip_type }}</span>
+                                {% endfor %}
+                            </td>
+                            <td>{{ res.start_time.strftime('%m/%d %H:%M') }}</td>
+                            <td>{{ res.end_time.strftime('%m/%d %H:%M') }}</td>
+                            <td>
+                                {% if res.end_time < now %}
+                                    <span class="badge status-badge badge-expired">Expired</span>
+                                {% elif res.start_time <= now <= res.end_time %}
+                                    <span class="badge status-badge badge-active">Active</span>
+                                {% else %}
+                                    <span class="badge status-badge badge-upcoming">Upcoming</span>
+                                {% endif %}
+                            </td>
+                            <td>
+    <div class="d-flex align-items-center">
+        <button class="btn btn-sm btn-outline-primary launch-btn me-2"
+            title="Launch Dashboard"
+            {% if not (res.start_time <= now <= res.end_time) %}disabled{% endif %}
+            data-device-id="{{ res.device_id }}"
+            data-ip-type="{{ res.ip_type }}"
+            data-reservation-id="{{ res.id }}">
+            <i class="fas fa-rocket"></i> Launch
+        </button>
+
+
+            <form action="{{ url_for('reservation.cancel_reservation', reservation_id=res.id) }}" method="POST" class="m-0 cancel-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this reservation?');">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </button>
+            </form>
+
+                </div>
+            </td>
+
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <i class="far fa-calendar-times fa-2x mb-2"></i><br>
+                                No reservations found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                            </table>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                Showing <span id="showingFrom">1</span> to <span id="showingTo">10</span> of <span id="totalEntries">{{ user_reservations|length }}</span> entries
+                            </div>
+                            <nav>
+                                <ul class="pagination pagination-sm mb-0">
+                                    <li class="page-item disabled" id="prevPage">
+                                        <a class="page-link" href="#" tabindex="-1">Previous</a>
+                                    </li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item" id="nextPage">
+                                        <a class="page-link" href="#">Next</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        lucide.createIcons();
+        // Global variables
+        let selectedDeviceId = null;
+        let selectedDrivers = [];
+        let bookedDevicesData = [];
+        let allDevicesData = [];
+        let startTime = '';
+        let endTime = '';
+        let currentFilter = '';
+
+        // DOM elements
+        const bookReservationBtn = document.getElementById('bookReservationBtn');
+        const deviceSelectionOverlay = document.getElementById('deviceSelectionOverlay');
+        const closeOverlayBtns = document.querySelectorAll('.close-overlay');
+        const backToDevicesBtn = document.getElementById('backToDevicesBtn');
+        const deviceTabs = document.querySelectorAll('.device-tab');
+        const availableDevicesTab = document.getElementById('available-devices');
+        const bookedDevicesTab = document.getElementById('booked-devices');
+        const bookedDevicesTable = document.getElementById('bookedDevicesTable');
+        const confirmDeviceSelectionBtn = document.getElementById('confirmDeviceSelectionBtn');
+        const driverSelectionOverlay = document.getElementById('driverSelectionOverlay');
+        const driverGrid = document.querySelector('.driver-grid');
+        const selectedDeviceNameSpan = document.getElementById('selectedDeviceName');
+        const selectedDriversCountSpan = document.getElementById('selectedDriversCount');
+        const selectedDriversListDiv = document.getElementById('selectedDriversList');
+        const confirmDriverSelectionBtn = document.getElementById('confirmDriverSelectionBtn');
+        const cancelToast = document.getElementById('cancelToast');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // Initialize Flatpickr for datetime inputs
+        const startTimePicker = flatpickr("#start_time", {
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            minDate: "today",
+            time_24hr: true,
+            minuteIncrement: 30,
+            defaultHour: new Date().getHours(),
+            defaultMinute: 0,
+            utc: true,
+            onReady: function(selectedDates, dateStr, instance) {
+                instance.element.placeholder = "Select start time (hh:mm)";
+            }
+        });
+
+        const endTimePicker = flatpickr("#end_time", {
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            minDate: "today",
+            time_24hr: true,
+            minuteIncrement: 30,
+            defaultHour: new Date().getHours() + 1,
+            defaultMinute: 0,
+            utc: true,
+            onReady: function(selectedDates, dateStr, instance) {
+                instance.element.placeholder = "Select end time (hh:mm)";
+            }
+        });
+
+        // Quick select buttons for time
+        document.querySelectorAll('.quick-select-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const minutes = parseInt(this.getAttribute('data-minutes'));
+                const isStartTime = this.closest('.col-md-6').querySelector('label').textContent.includes('Start');
+                const inputId = isStartTime ? 'start_time' : 'end_time';
+                const input = document.getElementById(inputId);
+                const fp = input._flatpickr;
+                
+                if (isStartTime) {
+                    const newDate = new Date(Date.now() + minutes * 60 * 1000);
+                    fp.setDate(newDate);
+                    startTime = fp.input.value;
+                } else {
+                    let baseDate;
+                    if (startTime) {
+                        baseDate = new Date(startTime);
+                    } else {
+                        baseDate = new Date();
+                        document.getElementById('start_time')._flatpickr.setDate(baseDate);
+                        startTime = document.getElementById('start_time').value;
+                    }
+                    const newDate = new Date(baseDate.getTime() + minutes * 60 * 1000);
+                    fp.setDate(newDate);
+                }
+                endTime = document.getElementById('end_time')._flatpickr.input.value;
+            });
+        });
+
+        bookReservationBtn.addEventListener('click', async function() {
+            startTime = document.getElementById('start_time').value;
+            endTime = document.getElementById('end_time').value;
+            
+            if (!startTime || !endTime) {
+                showToast('Please select both start and end times');
+                return;
+            }
+            
+            const now = new Date();
+            const selectedStart = new Date(startTime);
+            
+            if (selectedStart < now) {
+                showToast('Cannot book in past time. Please select future time slots.');
+                return;
+            }
+            
+            if (new Date(endTime) <= selectedStart) {
+                showToast('End time must be after start time');
+                return;
+            }
+            
+            deviceSelectionOverlay.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            try {
+                await loadBookedDevices();
+                loadDevices();
+            } catch (error) {
+                console.error('Error loading devices:', error);
+                showToast('Failed to load device data', 'error');
+            }
+        });
+
+        // Close overlay buttons
+        closeOverlayBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                deviceSelectionOverlay.style.display = 'none';
+                driverSelectionOverlay.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+        });
+
+        // Device tabs switching
+        deviceTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabName = this.getAttribute('data-tab');
+                
+                deviceTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                if (tabName === 'available') {
+                    availableDevicesTab.style.display = 'block';
+                    bookedDevicesTab.style.display = 'none';
+                } else {
+                    availableDevicesTab.style.display = 'none';
+                    bookedDevicesTab.style.display = 'block';
+                }
+            });
+        });
+
+        // Back to devices button in driver selection
+        backToDevicesBtn.addEventListener('click', function() {
+            driverSelectionOverlay.style.display = 'none';
+            deviceSelectionOverlay.style.display = 'block';
+        });
+
+        // Load all devices
+        function loadDevices() {
+            const serverRackContainer = document.querySelector('.server-rack-container');
+            serverRackContainer.innerHTML = '<div class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading devices...</div>';
+            
+            fetch('/api/devices')
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(data => {
+                    allDevicesData = Array.isArray(data) ? data : (data.devices || []);
+                    filterDevices();
+                })
+                .catch(error => {
+                    console.error('Error loading devices:', error);
+                    serverRackContainer.innerHTML = `
+                        <div class="error-message">
+                            Error loading devices: ${error.message}
+                            <button class="btn btn-sm btn-primary mt-2" onclick="loadDevices()">
+                                <i class="fas fa-sync-alt me-1"></i> Retry
+                            </div>
+                        </div>
+                    `;
+                });
+        }
+
+        function groupDevices(devices) {
+            const groups = {};
+            const now = new Date();
+            
+            devices.forEach(device => {
+                const deviceBookings = bookedDevicesData.filter(booking => 
+                    booking.device_id === device.device_id
+                );
+                
+                const totalDrivers = Object.keys(device).filter(key => 
+                    key.toLowerCase().includes('_ip')
+                ).length;
+                
+                const bookedDriversCount = deviceBookings.filter(booking => 
+                    isTimeOverlap(startTime, endTime, booking.start_time, booking.end_time)
+                ).length;
+                
+                device.status = bookedDriversCount >= totalDrivers ? 'fully-booked' : 'available';
+                device.bookings = deviceBookings;
+                device.totalDrivers = totalDrivers;
+                device.bookedCount = bookedDriversCount;
+                
+                const groupKey = device.type || 'Default';
+                if (!groups[groupKey]) groups[groupKey] = [];
+                groups[groupKey].push(device);
+            });
+            
+            return groups;
+        }
+
+        function isTimeOverlap(start1, end1, start2, end2) {
+            return (new Date(start1) < new Date(end2) && new Date(end1) > new Date(start2));
+        }
+
+        document.getElementById('deviceFilter').addEventListener('input', function(e) {
+            currentFilter = e.target.value.toLowerCase();
+            filterDevices();
+        });
+
+        document.getElementById('clearFilter').addEventListener('click', function() {
+            document.getElementById('deviceFilter').value = '';
+            currentFilter = '';
+            filterDevices();
+        });
+
+        function filterDevices() {
+            if (!allDevicesData || allDevicesData.length === 0) return;
+
+            let filteredDevices = allDevicesData.filter(device => {
+                return device.device_id.toLowerCase().includes(currentFilter);
+            });
+
+            renderDevices(filteredDevices);
+        }
+
+        function loadBookedDevices() {
+            return new Promise((resolve, reject) => {
+                const bookedDevicesCards = document.getElementById('bookedDevicesCards');
+                bookedDevicesCards.innerHTML = '<div class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading booked devices...</div>';
+                
+                fetch('/api/booked-devices')
+                    .then(response => {
+                        if (!response.ok) throw new Error('Network response was not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (!data.success) {
+                            throw new Error('API request failed');
+                        }
+                        
+                        bookedDevicesData = [];
+                        
+                        data.booked_devices.forEach(reservation => {
+                            if (reservation.ip_type.includes(',')) {
+                                const ipTypes = reservation.ip_type.split(',');
+                                ipTypes.forEach(ipType => {
+                                    bookedDevicesData.push({
+                                        ...reservation,
+                                        ip_type: ipType.trim(),
+                                    });
+                                });
+                            } else {
+                                bookedDevicesData.push(reservation);
+                            }
+                        });
+                        
+                        const devicesWithDriverCounts = bookedDevicesData.reduce((acc, booking) => {
+                            if (!acc[booking.device_id]) {
+                                acc[booking.device_id] = {
+                                    device_id: booking.device_id,
+                                    device_name: booking.device_name,
+                                    driver_count: 0,
+                                    unique_drivers: new Set(),
+                                    bookings: []
+                                };
+                            }
+                            
+                            if (!acc[booking.device_id].unique_drivers.has(booking.ip_type)) {
+                                acc[booking.device_id].unique_drivers.add(booking.ip_type);
+                                acc[booking.device_id].driver_count++;
+                            }
+                            
+                            acc[booking.device_id].bookings.push(booking);
+                            return acc;
+                        }, {});
+                        
+                        const groupedBookings = Object.values(devicesWithDriverCounts);
+                        renderBookedDevices(groupedBookings);
+                        resolve();
+                    })
+                    .catch(error => {
+                        console.error('Error loading booked devices:', error);
+                        bookedDevicesCards.innerHTML = `
+                            <div class="text-center text-danger">
+                                <i class="fas fa-exclamation-triangle"></i> ${error.message}
+                                <button class="btn btn-sm btn-outline-secondary ms-2" onclick="loadBookedDevices()">
+                                    <i class="fas fa-sync-alt"></i> Retry
+                                </button>
+                            </div>
+                        `;
+                        reject(error);
+                    });
+            });
+        }
+
+        function renderBookedDevices(groupedBookings) {
+            const bookedDevicesCards = document.getElementById('bookedDevicesCards');
+            bookedDevicesCards.innerHTML = '';
+            
+            if (bookedDevicesData.length === 0) {
+                bookedDevicesCards.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="far fa-calendar-times fa-2x mb-2"></i><br>
+                        No booked devices found
+                    </div>
+                `;
+                return;
+            }
+            
+            const deviceReservationMap = {};
+            
+            bookedDevicesData.forEach(booking => {
+                if (!deviceReservationMap[booking.device_id]) {
+                    deviceReservationMap[booking.device_id] = {};
+                }
+                
+                if (!deviceReservationMap[booking.device_id][booking.reservation_id]) {
+                    deviceReservationMap[booking.device_id][booking.reservation_id] = {
+                        ...booking,
+                        drivers: []
+                    };
+                }
+                
+                deviceReservationMap[booking.device_id][booking.reservation_id].drivers.push({
+                    ip_type: booking.ip_type,
+                    ip_address: booking.device_details[booking.ip_type.toLowerCase() + '_ip'] || 'N/A'
+                });
+            });
+            
+            for (const deviceId in deviceReservationMap) {
+                for (const reservationId in deviceReservationMap[deviceId]) {
+                    const reservation = deviceReservationMap[deviceId][reservationId];
+                    const now = new Date();
+                    const startTime = new Date(reservation.start_time);
+                    const endTime = new Date(reservation.end_time);
+                    
+                    const status = endTime < now ? 'Expired' :
+                                  startTime <= now && now <= endTime ? 'Active' : 'Upcoming';
+                    
+                    const statusClass = endTime < now ? 'bg-secondary' :
+                                      startTime <= now && now <= endTime ? 'bg-success' : 'bg-primary';
+                    
+                    const deviceType = reservation.device_details?.type || 'other';
+                    const iconClass = getDeviceIconClass(deviceType);
+                    
+                    const card = document.createElement('div');
+                    card.className = 'booked-device-card';
+                    card.innerHTML = `
+                    <div class="booked-device-card-header">
+                        <div class="d-flex align-items-center">
+                            <i class="${iconClass} me-2"></i>
+                            <h5 class="booked-device-card-title mb-0">${reservation.device_name || reservation.device_id}</h5>
+                        </div>
+                        <span class="badge ${statusClass} booked-device-card-status">${status}</span>
+                    </div>
+                    <div class="booked-device-card-body">
+                        <div class="booked-device-card-row">
+                            <span class="booked-device-card-label">Device ID:</span>
+                            <span class="booked-device-card-value">${reservation.device_id}</span>
+                        </div>
+                        <div class="booked-device-card-row">
+                            <span class="booked-device-card-label">User:</span>
+                            <span class="booked-device-card-value">${reservation.user_name || 'N/A'}</span>
+                        </div>
+                        <div class="booked-device-card-row">
+                            <span class="booked-device-card-label">Start:</span>
+                            <span class="booked-device-card-value">${formatDateTime(reservation.start_time)}</span>
+                        </div>
+                        <div class="booked-device-card-row">
+                            <span class="booked-device-card-label">End:</span>
+                            <span class="booked-device-card-value">${formatDateTime(reservation.end_time)}</span>
+                        </div>
+                        <div class="booked-device-card-row">
+                            <span class="booked-device-card-label">Drivers:</span>
+                            <span class="booked-device-card-value">
+                                ${reservation.drivers.map(driver => 
+                                    `<span class="badge bg-info me-1">${driver.ip_type}</span>`
+                                ).join('')}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="booked-device-card-footer">
+                        <button class="btn btn-sm btn-outline-danger cancel-btn"
+                            title="Cancel Reservation"
+                            data-reservation-id="${reservation.reservation_id}">
+                            <i class="fas fa-times"></i> Cancel Reservation
+                        </button>
+                    </div>
+                `;
+                
+                bookedDevicesCards.appendChild(card);
+            }
+            }
+            
+            addBookingButtonEventListeners();
+        }
+
+        function getDeviceIconClass(deviceType) {
+            const type = deviceType.toLowerCase();
+            if (type.includes('rutomatrix')) return 'fas fa-microchip rutomatrix-icon';
+            if (type.includes('pulse')) return 'pulse-icon';
+            if (type.includes('ct')) return 'fas fa-camera ct-icon';
+            if (type.includes('pc')) return 'fas fa-desktop pc-icon';
+            return 'fas fa-server other-icon';
+        }
+
+        async function cancelReservation(reservationId, isAdmin = false) {
+            const confirmMessage = isAdmin 
+                ? 'Are you sure you want to cancel this reservation as admin?'
+                : 'Are you sure you want to cancel your reservation?';
+            
+            if (!confirm(confirmMessage)) return;
+
+            try {
+                const response = await fetch(`/reservation/cancel/${reservationId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to cancel reservation');
+                }
+
+                alert(data.message);
+                window.location.reload();
+            } catch (error) {
+                console.error('Cancellation error:', error);
+                alert(error.message);
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.cancel-btn')) {
+                const button = e.target.closest('.cancel-btn');
+                const reservationId = button.dataset.reservationId;
+                cancelReservation(reservationId);
+            }
+        });
+
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function addBookingButtonEventListeners() {
+            document.querySelectorAll('.launch-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const deviceId = this.getAttribute('data-device-id');
+                    const ipType = this.getAttribute('data-ip-type');
+                    const reservationId = this.getAttribute('data-reservation-id');
+                    launchDashboard(deviceId, ipType, reservationId);
+                });
+            });
+        }
+
+        function selectDevice(device) {
+            selectedDeviceId = device.device_id;
+            selectedDeviceNameSpan.textContent = device.name || `Device ${device.device_id}`;
+            
+            deviceSelectionOverlay.style.display = 'none';
+            driverSelectionOverlay.style.display = 'block';
+            
+            loadDrivers(device.device_id);
+        }
+
+        function loadDrivers(deviceId) {
+            driverGrid.innerHTML = '<div class="loading-message"><i class="fas fa-spinner fa-spin"></i> Loading drivers...</div>';
+            selectedDrivers = [];
+            updateSelectedDriversUI();
+            
+            fetch(`/api/devices/${deviceId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const drivers = [];
+                    
+                    for (const key in data) {
+                        if (key.toLowerCase().includes('ip')) {
+                            drivers.push({
+                                id: key,
+                                name: key.replace(/_/g, ' ').replace(/ip/i, '').trim(),
+                                version: '',
+                                description: data[key],
+                                ip_address: data[key]
+                            });
+                        }
+                    }
+                    
+                    renderDrivers(drivers);
+                })
+                .catch(error => {
+                    console.error('Error loading drivers:', error);
+                    driverGrid.innerHTML = '<div class="error-message">Error loading drivers. Please try again.</div>';
+                });
+        }
+
+        function renderDrivers(drivers) {
+            driverGrid.innerHTML = '';
+            
+            if (drivers.length === 0) {
+                driverGrid.innerHTML = `
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-exclamation-circle fa-2x mb-3"></i>
+                        <p>No drivers found for this device</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const driversContainer = document.createElement('div');
+            driversContainer.className = 'driver-section';
+            driversContainer.innerHTML = '<h5>Drivers</h5>';
+            const driversList = document.createElement('div');
+            driversList.className = 'driver-cards-container';
+            driversContainer.appendChild(driversList);
+
+            const deviceBookings = bookedDevicesData.filter(booking => 
+                booking.device_id === selectedDeviceId
+            );
+
+            drivers.forEach(driver => {
+                let iconClass = 'fas fa-microchip';
+                if (driver.name.toLowerCase().includes('pulse')) {
+                    iconClass = 'pulse-icon';
+                } else if (driver.name.toLowerCase().includes('ct')) {
+                    iconClass = 'fas fa-camera';
+                } else if (driver.name.toLowerCase().includes('pc')) {
+                    iconClass = 'fas fa-desktop';
+                }
+
+                const driverCard = document.createElement('div');
+                driverCard.className = 'driver-card';
+                driverCard.dataset.driverId = driver.id;
+                
+                const driverBookings = deviceBookings.filter(booking => 
+                    booking.ip_type.toLowerCase() === driver.id.toLowerCase() &&
+                    isTimeOverlap(startTime, endTime, booking.start_time, booking.end_time)
+                );
+
+                const isBooked = driverBookings.length > 0;
+                
+                if (isBooked) {
+                    driverCard.classList.add('booked');
+                    driverCard.innerHTML = `
+                        <div class="driver-icon">
+                            <i class="${iconClass}"></i>
+                        </div>
+                        <div class="driver-name">${driver.name} <span class="badge bg-danger">Booked</span></div>
+                        <div class="driver-ip">${driver.ip_address}</div>
+                        <div class="booking-info">
+                            ${driverBookings.map(booking => `
+                                <div class="booking-slot">
+                                    <small>${formatTime(booking.start_time)} - ${formatTime(booking.end_time)}</small>
+                                    <span class="badge bg-secondary">${booking.user_name || 'Unknown'}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    driverCard.onclick = () => {
+                        showToast('This driver is already booked for the selected time', 'warning');
+                    };
+                } else {
+                    driverCard.classList.add('available');
+                    driverCard.innerHTML = `
+                        <div class="driver-icon">
+                            <i class="${iconClass}"></i>
+                        </div>
+                        <div class="driver-name">${driver.name} <span class="badge bg-success">Available</span></div>
+                        <div class="driver-ip">${driver.ip_address}</div>
+                    `;
+                    driverCard.addEventListener('click', () => {
+                        driverCard.classList.toggle('selected');
+                        
+                        if (driverCard.classList.contains('selected')) {
+                            selectedDrivers.push(driver);
+                        } else {
+                            selectedDrivers = selectedDrivers.filter(d => d.id !== driver.id);
+                        }
+                        
+                        updateSelectedDriversUI();
+                    });
+                }
+                
+                driversList.appendChild(driverCard);
+            });
+
+            driverGrid.appendChild(driversContainer);
+        }
+
+        function updateSelectedDriversUI() {
+            selectedDriversCountSpan.textContent = selectedDrivers.length;
+            
+            if (selectedDrivers.length === 0) {
+                selectedDriversListDiv.innerHTML = '<div class="text-muted">No drivers selected</div>';
+                confirmDriverSelectionBtn.disabled = true;
+            } else {
+                selectedDriversListDiv.innerHTML = selectedDrivers.map(driver => 
+                    `<div class="selected-driver">
+                        <span>${driver.name}</span>
+                        <span class="driver-ip">${driver.ip_address}</span>
+                    </div>`
+                ).join('');
+                confirmDriverSelectionBtn.disabled = false;
+            }
+        }
+
+        confirmDriverSelectionBtn.addEventListener('click', async function() {
+            if (selectedDrivers.length === 0) {
+                showToast('Please select at least one driver');
+                return;
+            }
+         
+            const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+            const loadingToast = showToast('Processing your reservation...', 'info', true);
+            
+            try {
+                const response = await fetch('/api/reservations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        device_id: selectedDeviceId,
+                        ip_type: selectedDrivers.map(d => d.id).join(','),
+                        start_time: startTime,
+                        end_time: endTime,
+                        csrf_token: csrfToken
+                    })
+                });
+         
+                const data = await response.json();
+                
+                if (!response.ok || data.status !== 'success') {
+                    throw new Error(data.message || 'Failed to create reservation');
+                }
+         
+                showToast('Reservation successful!', 'success');
+                
+                setTimeout(() => {
+                    driverSelectionOverlay.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                    
+                    loadBookedDevices().then(() => {
+                        updateDeviceCardStatus(selectedDeviceId);
+                        window.location.href = window.location.href;
+                    });
+                },500);
+         
+            } catch (error) {
+                console.error('Booking error:', error);
+                showToast(error.message, 'error');
+            } finally {
+                if (loadingToast) {
+                    setTimeout(() => loadingToast.hide(), 2500);
+                }
+            }
+        });
+
+        document.querySelectorAll('.cancel-form').forEach(form => {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalContent = submitBtn.innerHTML;
+                
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Cancelling...';
+                submitBtn.disabled = true;
+                
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams(new FormData(form))
+                    });
+
+                    const data = await response.json();
+                    
+                    if (response.ok && data.status === 'success') {
+                        const reservationRow = form.closest('tr');
+                        if (reservationRow) {
+                            reservationRow.remove();
+                        }
+                        
+                        alert('Reservation cancelled successfully!');
+                        
+                        if (typeof updateReservationCount === 'function') {
+                            updateReservationCount();
+                        }
+                    } else {
+                        alert(data.message || 'Failed to cancel reservation');
+                    }
+                } catch (error) {
+                    console.error('Cancellation error:', error);
+                    alert('An error occurred while cancelling');
+                } finally {
+                    submitBtn.innerHTML = originalContent;
+                    submitBtn.disabled = false;
+                }
+            });
+        });
+
+        function updateDeviceCardStatus(deviceId) {
+            const deviceCards = document.querySelectorAll('.device-card');
+            const device = allDevicesData.find(d => d.device_id === deviceId);
+            
+            if (!device) return;
+
+            const deviceBookings = bookedDevicesData.filter(booking => 
+                booking.device_id === deviceId
+            );
+            
+            const totalDrivers = Object.keys(device).filter(key => 
+                key.toLowerCase().includes('_ip')
+            ).length;
+            
+            const bookedDrivers = new Set();
+            deviceBookings.forEach(booking => {
+                if (isTimeOverlap(startTime, endTime, booking.start_time, booking.end_time)) {
+                    bookedDrivers.add(booking.ip_type);
+                }
+            });
+            const bookedDriversCount = bookedDrivers.size;
+            
+            const isFullyBooked = bookedDriversCount >= totalDrivers;
+            const newStatus = isFullyBooked ? 'fully-booked' : 'available';
+
+            deviceCards.forEach(card => {
+                if (card.dataset.deviceId === deviceId) {
+                    card.classList.remove('available', 'fully-booked', 'disabled');
+                    
+                    if (isFullyBooked) {
+                        card.classList.add('fully-booked', 'disabled');
+                        card.querySelector('.device-status').innerHTML = '<span class="badge bg-danger">Fully Booked</span>';
+                        
+                        card.onclick = () => {
+                            showToast('All drivers on this device are booked for the selected time', 'warning');
+                        };
+                    } else {
+                        card.classList.add('available');
+                        card.querySelector('.device-status').innerHTML = `
+                            <span class="badge bg-success">Available</span>
+                            <small class="text-muted">(${bookedDriversCount}/${totalDrivers} drivers booked)</small>
+                        `;
+                        
+                        card.onclick = () => selectDevice(device);
+                    }
+
+                    const deviceIndex = allDevicesData.findIndex(d => d.device_id === deviceId);
+                    if (deviceIndex !== -1) {
+                        allDevicesData[deviceIndex].status = newStatus;
+                        allDevicesData[deviceIndex].bookedCount = bookedDriversCount;
+                        allDevicesData[deviceIndex].totalDrivers = totalDrivers;
+                    }
+                }
+            });
+        }
+
+        function renderDevices(devices) {
+            const serverRackContainer = document.querySelector('.server-rack-container');
+            serverRackContainer.innerHTML = '';
+
+            const grouped = groupDevices(devices);
+            const devicesPerPage = 10;
+
+            for (const [group, groupDevices] of Object.entries(grouped)) {
+                const groupSection = document.createElement('div');
+                groupSection.classList.add('device-group');
+     
+                const groupTitle = document.createElement('h5');
+                groupTitle.textContent = group;
+                groupSection.appendChild(groupTitle);
+     
+                const paginationContainer = document.createElement('div');
+                paginationContainer.classList.add('pagination-container');
+
+                const deviceGrid = document.createElement('div');
+                deviceGrid.classList.add('device-grid');
+
+                showPage(groupDevices, deviceGrid, 1, devicesPerPage);
+
+                if (groupDevices.length > devicesPerPage) {
+                    const pageCount = Math.ceil(groupDevices.length / devicesPerPage);
+                    const pagination = createPaginationControls(pageCount, groupDevices, deviceGrid, devicesPerPage);
+                    paginationContainer.appendChild(pagination);
+                }
+
+                groupSection.appendChild(paginationContainer);
+                groupSection.appendChild(deviceGrid);
+                serverRackContainer.appendChild(groupSection);
+            }
+        }
+     
+        function showPage(devices, container, pageNumber, perPage) {
+            container.innerHTML = '';
+
+            const startIndex = (pageNumber - 1) * perPage;
+            const endIndex = Math.min(startIndex + perPage, devices.length);
+
+            for (let i = startIndex; i < endIndex; i++) {
+                const deviceCard = createDeviceCard(devices[i]);
+                container.appendChild(deviceCard);
+            }
+        }
+     
+        function createPaginationControls(pageCount, devices, deviceGrid, perPage) {
+            const pagination = document.createElement('ul');
+            pagination.classList.add('pagination');
+
+            const prevItem = document.createElement('li');
+            prevItem.classList.add('page-item');
+            prevItem.innerHTML = '<a class="page-link" href="#">&laquo;</a>';
+            prevItem.addEventListener('click', (e) => {
+                e.preventDefault();
+                const activePage = pagination.querySelector('.page-item.active');
+                const currentPage = parseInt(activePage.textContent);
+                if (currentPage > 1) {
+                    updateActivePage(pagination, currentPage - 1);
+                    showPage(devices, deviceGrid, currentPage - 1, perPage);
+                }
+            });
+            pagination.appendChild(prevItem);
+
+            for (let i = 1; i <= pageCount; i++) {
+                const pageItem = document.createElement('li');
+                pageItem.classList.add('page-item');
+                if (i === 1) pageItem.classList.add('active');
+                pageItem.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                pageItem.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    updateActivePage(pagination, i);
+                    showPage(devices, deviceGrid, i, perPage);
+                });
+                pagination.appendChild(pageItem);
+            }
+
+            const nextItem = document.createElement('li');
+            nextItem.classList.add('page-item');
+            nextItem.innerHTML = '<a class="page-link" href="#">&raquo;</a>';
+            nextItem.addEventListener('click', (e) => {
+                e.preventDefault();
+                const activePage = pagination.querySelector('.page-item.active');
+                const currentPage = parseInt(activePage.textContent);
+                if (currentPage < pageCount) {
+                    updateActivePage(pagination, currentPage + 1);
+                    showPage(devices, deviceGrid, currentPage + 1, perPage);
+                }
+            });
+            pagination.appendChild(nextItem);
+
+            return pagination;
+        }
+     
+        function updateActivePage(pagination, newActivePage) {
+            const pages = pagination.querySelectorAll('.page-item');
+            pages.forEach(page => {
+                page.classList.remove('active');
+                if (page.textContent === String(newActivePage)) {
+                    page.classList.add('active');
+                }
+            });
+        }
+
+        function createDeviceCard(device) {
+            const deviceCard = document.createElement('div');
+            deviceCard.className = 'device-card';
+            deviceCard.dataset.deviceId = device.device_id;
+            
+            if (device.status === 'fully-booked') {
+                deviceCard.classList.add('fully-booked');
+                deviceCard.classList.add('disabled');
+            } else {
+                deviceCard.classList.add('available');
+            }
+
+            const deviceName = device.name || `Device ${device.device_id}`;
+            const iconClass = getDeviceIconClass(device.type || 'other');
+            
+            deviceCard.innerHTML = `
+                <div class="device-icon">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div class="device-name">${deviceName}</div>
+                <div class="device-status">
+                    ${device.status === 'available' ? 
+                        `<span class="badge bg-success">Available</span>
+                         <small class="text-muted">(${device.bookedCount}/${device.totalDrivers} drivers booked)</small>` : 
+                        `<span class="badge bg-danger">Fully Booked</span>`
+                    }
+                </div>
+            `;
+
+            if (device.status === 'available') {
+                deviceCard.addEventListener('click', () => selectDevice(device));
+            } else {
+                deviceCard.addEventListener('click', () => {
+                    showToast('All drivers on this device are booked for the selected time', 'warning');
+                });
+            }
+
+            return deviceCard;
+        }
+
+        function isTimeOverlap(start1, end1, start2, end2) {
+            const startDate1 = new Date(start1);
+            const endDate1 = new Date(end1);
+            const startDate2 = new Date(start2);
+            const endDate2 = new Date(end2);
+            
+            return startDate1 < endDate2 && endDate1 > startDate2;
+        }
+       
+        function formatDateTime(dateTimeStr) {
+            const date = new Date(dateTimeStr);
+            return date.toLocaleString([], {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatTime(dateTimeStr) {
+            const date = new Date(dateTimeStr);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function showToast(message, type = 'success', persistent = false) {
+            toastMessage.textContent = message;
+            
+            const toastHeader = cancelToast.querySelector('.toast-header');
+            toastHeader.className = 'toast-header';
+            toastHeader.classList.add(type === 'success' ? 'bg-success' : 
+                                  type === 'error' ? 'bg-danger' : 
+                                  type === 'warning' ? 'bg-warning' : 'bg-info');
+            toastHeader.classList.add('text-white');
+            
+            const toast = new bootstrap.Toast(cancelToast);
+            
+            if (!persistent) {
+                setTimeout(() => toast.hide(), 5000);
+            }
+            
+            toast.show();
+            return toast;
+        }
+
+        document.getElementById('bookedDeviceFilter').addEventListener('input', function () {
+            const filterValue = this.value.toLowerCase();
+            filterBookedDevicesById(filterValue);
+        });
+
+        document.getElementById('clearBookedFilter').addEventListener('click', function () {
+            document.getElementById('bookedDeviceFilter').value = '';
+            filterBookedDevicesById('');
+        });
+
+        function filterBookedDevicesById(filterValue) {
+            const cards = document.querySelectorAll('#bookedDevicesCards .booked-device-card');
+            cards.forEach(card => {
+                const deviceId = card.querySelector('.booked-device-card-row .booked-device-card-value')?.textContent?.toLowerCase() || '';
+                card.style.display = deviceId.includes(filterValue) ? '' : 'none';
+            });
+        }
+
+        // Auto-refresh functionality
+        function setupAutoRefresh() {
+            const now = new Date();
+            const nowTimestamp = now.getTime() / 1000;
+            let refreshTimeouts = [];
+
+            refreshTimeouts.forEach(timeout => clearTimeout(timeout));
+            refreshTimeouts = [];
+
+            document.querySelectorAll('tr[data-start-time][data-end-time]').forEach(row => {
+                const startTime = parseFloat(row.getAttribute('data-start-time'));
+                const endTime = parseFloat(row.getAttribute('data-end-time'));
+                const status = row.getAttribute('data-status');
+
+                let timeUntilRefresh;
+
+                if (status === 'upcoming') {
+                    timeUntilRefresh = startTime - nowTimestamp;
+                } else if (status === 'active') {
+                    timeUntilRefresh = endTime - nowTimestamp;
+                } else {
+                    return;
+                }
+
+                if (timeUntilRefresh > 0) {
+                    const timeoutId = setTimeout(() => {
+                        window.location.reload();
+                    }, timeUntilRefresh * 1000);
+
+                    refreshTimeouts.push(timeoutId);
+                }
+            });
+        }
+
+        // Initialize auto-refresh
+        setupAutoRefresh();
+
+        // Table Sorting Functionality
+        document.querySelectorAll('.sortable').forEach(header => {
+            header.addEventListener('click', function() {
+                const table = this.closest('table');
+                const tbody = table.querySelector('tbody');
+                const rows = Array.from(tbody.querySelectorAll('tr'));
+                const sortKey = this.getAttribute('data-sort');
+                const isAscending = !this.classList.contains('sorted-asc');
+                
+                table.querySelectorAll('.sortable').forEach(h => {
+                    h.classList.remove('sorted-asc', 'sorted-desc');
+                });
+                
+                this.classList.add(isAscending ? 'sorted-asc' : 'sorted-desc');
+                
+                rows.sort((a, b) => {
+                    const aValue = a.getAttribute(`data-${sortKey}`) || a.cells[Array.from(this.parentNode.children).indexOf(this)].textContent;
+                    const bValue = b.getAttribute(`data-${sortKey}`) || b.cells[Array.from(this.parentNode.children).indexOf(this)].textContent;
+                    
+                    if (sortKey === 'startTime' || sortKey === 'endTime') {
+                        return isAscending 
+                            ? parseFloat(aValue) - parseFloat(bValue)
+                            : parseFloat(bValue) - parseFloat(aValue);
+                    } else {
+                        return isAscending 
+                            ? aValue.localeCompare(bValue)
+                            : bValue.localeCompare(aValue);
+                    }
+                });
+                
+                rows.forEach(row => tbody.appendChild(row));
+                updatePaginationDisplay();
+            });
+        });
+
+        // Pagination and Entries Per Page
+        let currentPage = 1;
+        let entriesPerPage = 10;
+
+        document.getElementById('entriesPerPage').addEventListener('change', function() {
+            entriesPerPage = parseInt(this.value);
+            currentPage = 1;
+            updateTableDisplay();
+        });
+
+        function updateTableDisplay() {
+            const rows = document.querySelectorAll('#reservationsBody tr');
+            const startIndex = (currentPage - 1) * entriesPerPage;
+            const endIndex = startIndex + entriesPerPage;
+            
+            rows.forEach((row, index) => {
+                row.style.display = (index >= startIndex && index < endIndex) ? '' : 'none';
+            });
+            
+            updatePaginationDisplay();
+            setupAutoRefresh(); // Refresh timers when table updates
+        }
+
+        function updatePaginationDisplay() {
+            const totalRows = document.querySelectorAll('#reservationsBody tr').length;
+            const totalPages = Math.ceil(totalRows / entriesPerPage);
+            const pagination = document.querySelector('.pagination');
+            
+            const startRow = (currentPage - 1) * entriesPerPage + 1;
+            const endRow = Math.min(currentPage * entriesPerPage, totalRows);
+            document.getElementById('showingFrom').textContent = startRow;
+            document.getElementById('showingTo').textContent = endRow;
+            document.getElementById('totalEntries').textContent = totalRows;
+            
+            const prevPage = document.getElementById('prevPage');
+            const nextPage = document.getElementById('nextPage');
+            
+            prevPage.classList.toggle('disabled', currentPage === 1);
+            nextPage.classList.toggle('disabled', currentPage === totalPages);
+            
+            const pageItems = pagination.querySelectorAll('.page-item:not(#prevPage):not(#nextPage)');
+            pageItems.forEach(item => item.remove());
+            
+            for (let i = 1; i <= totalPages; i++) {
+                const pageItem = document.createElement('li');
+                pageItem.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                pageItem.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                pageItem.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    updateTableDisplay();
+                });
+                nextPage.before(pageItem);
+            }
+        }
+
+        // Search Functionality
+        document.getElementById('reservationSearch').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#reservationsBody tr');
+            
+            rows.forEach(row => {
+                const rowText = Array.from(row.cells)
+                    .map(cell => cell.textContent.toLowerCase())
+                    .join(' ');
+                row.style.display = rowText.includes(searchTerm) ? '' : 'none';
+            });
+            
+            currentPage = 1;
+            updatePaginationDisplay();
+        });
+
+        // Initialize table display
+        updateTableDisplay();
+
+        // Pagination button event handlers
+        document.getElementById('prevPage').addEventListener('click', function(e) {
+            e.preventDefault();
+            if (currentPage > 1) {
+                currentPage--;
+                updateTableDisplay();
+            }
+        });
+
+        document.getElementById('nextPage').addEventListener('click', function(e) {
+            e.preventDefault();
+            const totalRows = document.querySelectorAll('#reservationsBody tr').length;
+            const totalPages = Math.ceil(totalRows / entriesPerPage);
+            
+            if (currentPage < totalPages) {
+                currentPage++;
+                updateTableDisplay();
+            }
+        });
+
+        document.querySelectorAll('.launch-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const deviceId = this.getAttribute('data-device-id');
+                const ipType = this.getAttribute('data-ip-type');
+                const reservationId = this.getAttribute('data-reservation-id');
+               
+                launchDashboard(deviceId, ipType, reservationId);
+            });
+        });
+
+        function launchDashboard(deviceId, ipType, reservationId) {
+            const baseUrl = 'http://localhost:3000/dashboard';
+            const params = new URLSearchParams({
+                device: deviceId,
+                ip_type: ipType,
+                reservation: reservationId
+            });
+           
+            const fullUrl = `${baseUrl}?${params.toString()}`;
+           
+            console.log(`Navigating to: ${fullUrl}`);
+           
+            window.location.href = fullUrl;
+        }
+    });
+    </script>
+</body>
+</html>
+{% endblock %}

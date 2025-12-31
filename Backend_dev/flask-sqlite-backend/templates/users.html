@@ -1,0 +1,542 @@
+{% extends "base.html" %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --primary-bg: #121212;
+            --secondary-bg: #1e1e1e;
+            --accent-orange: #ff6a00;
+            --accent-blue: #1281d6;
+            --text-primary: #1281d6;
+            --text-secondary: #cccccc;
+            --border-color: #333333;
+            --table-header-bg: #ff6a00;
+            --table-row-odd: #1a1a1a;
+            --table-row-even: #222222;
+        }
+ 
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        .card-body{
+            color: #cccccc;
+        }
+ 
+        .card {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+ 
+        .card-header {
+            background-color: var(--table-header-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+ 
+        .table {
+            color: var(--text-primary);
+        }
+ 
+        .table thead th {
+            background-color: var(--table-header-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+ 
+        .table tbody tr {
+            background-color: var(--table-row-odd);
+        }
+ 
+        .table tbody tr:nth-of-type(even) {
+            background-color: var(--table-row-even);
+        }
+ 
+        .btn-primary {
+            background-color: var(--accent-orange);
+            border-color: var(--accent-orange);
+            color: #000;
+        }
+ 
+        .btn-outline-secondary {
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+ 
+        .btn-outline-danger {
+            color: var(--accent-orange);
+            border-color: var(--accent-orange);
+        }
+ 
+        .filter-container {
+            background-color: var(--secondary-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+ 
+        .form-control, .form-select {
+            background-color: #000;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+ 
+        .action-buttons .btn {
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+ 
+        .role-badge {
+            font-size: 0.8rem;
+            padding: 0.35em 0.65em;
+        }
+ 
+        .badge-admin {
+            background-color: var(--accent-orange);
+            color: #000;
+        }
+ 
+        .badge-user {
+            background-color: var(--accent-blue);
+            color: #fff;
+        }
+ 
+        .orange-btn {
+            background-color: #ff6a00;
+            color: white;
+            border: 1px solid #ff6a00;
+        }
+ 
+        .orange-btn:hover {
+            background-color: #e65c00;
+            border-color: #e65c00;
+        }
+ 
+        .blue-btn {
+            background-color: #1281d6;
+            color: white;
+            border: 1px solid #1281d6;
+        }
+ 
+        .blue-btn:hover {
+            background-color: #0f6ab3;
+            border-color: #0f6ab3;
+        }
+ 
+        table tr td {
+            background-color: #2b2b2b !important;
+            color: white !important;
+        }
+ 
+        .modal-content{
+            background-color: #333333;
+        }
+ 
+        .modal-header{
+            border-bottom: #333333;
+        }
+ 
+        .modal-footer{
+            border-top: #333333;
+        }
+        .btn-close{
+            background-color: #ff6a00;
+        }
+ 
+ 
+ 
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">User Management</h1>
+            {% if current_user.role == 'admin' %}
+            <div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                    + Add New User
+                </button>
+            </div>
+            {% endif %}
+        </div>
+ 
+        <div class="filter-container">
+            <form id="filterForm" class="row g-3">
+                <div class="col-md-4">
+                    <label for="userIdFilter" class="form-label">User ID</label>
+                    <input type="text" class="form-control" id="userIdFilter" placeholder="Filter by user ID">
+                </div>
+                <div class="col-md-4">
+                    <label for="usernameFilter" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="usernameFilter" placeholder="Filter by username">
+                </div>
+                <div class="col-md-4">
+                    <label for="roleFilter" class="form-label">Role</label>
+                    <select id="roleFilter" class="form-select">
+                        <option value="">All Roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="user">User</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+ 
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table id="usersTable" class="table table-striped table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>User IP</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td class="td">{{ user.id }}</td>
+                                <td class="td"><strong>{{ user.user_name }}</strong></td>
+                                <td class="td">{{ user.user_ip or '-' }}</td>
+                                <td class="td">
+                                    <span class="badge role-badge badge-{{ 'admin' if user.role == 'admin' else 'user' }}">
+                                        {{ user.role }}
+                                    </span>
+                                </td>
+                                <td class="td action-buttons">
+                                    {% if current_user.role == 'admin' or current_user.id == user.id %}
+                                    <button class="btn btn-sm edit-user blue-btn"
+                                            data-user-id="{{ user.id }}">
+                                        Edit
+                                    </button>
+                                    {% endif %}
+                                    {% if current_user.role == 'admin' and user.role != 'admin' %}
+                                    <button class="btn btn-sm delete-user orange-btn"
+                                            data-user-id="{{ user.id }}">
+                                        Delete
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Add User Modal -->
+    <div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addUserForm" method="POST" action="{{ url_for('user.add') }}">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="user_name" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="user_name" name="user_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="user_ip" class="form-label">User IP (optional)</label>
+                            <input type="text" class="form-control" id="user_ip" name="user_ip">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Role</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Edit User Modal -->
+    <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editUserForm" method="POST">
+                    <div class="modal-body" id="editUserBody">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading user details...</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+ 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+    $(document).ready(function() {
+        // Initialize DataTable
+        const table = $('#usersTable').DataTable({
+            order: [[0, 'asc']],
+            pageLength: 25,
+            responsive: true
+        });
+ 
+        // Filter handlers
+        $('#userIdFilter').on('keyup', function() {
+            table.column(0).search(this.value).draw();
+        });
+ 
+        $('#usernameFilter').on('keyup', function() {
+            table.column(1).search(this.value).draw();
+        });
+ 
+        $('#roleFilter').on('change', function() {
+            table.column(3).search(this.value).draw();
+        });
+ 
+        // CSRF setup
+        $.ajaxSetup({
+            beforeSend: function(xhr, settings) {
+                if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type)) {
+                    const token = $('meta[name="csrf-token"]').attr('content');
+                    if (token) xhr.setRequestHeader("X-CSRFToken", token);
+                }
+            }
+        });
+ 
+        // Edit user handler
+        $(document).on('click', '.edit-user', function() {
+            const userId = $(this).data('user-id');
+            const modal = $('#editUserModal');
+            
+            $('#editUserBody').html(`
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading user details...</p>
+                </div>
+            `);
+            
+            modal.modal('show');
+            $('#editUserForm').attr('action', `/users/update/${userId}`);
+ 
+            $.ajax({
+                url: `/users/edit/${userId}`,
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(response) {
+                    const editFormHtml = `
+                        <div class="mb-3">
+                            <label for="edit_user_name" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="edit_user_name"
+                                name="user_name" value="${response.user_name}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_user_ip" class="form-label">User IP (optional)</label>
+                            <input type="text" class="form-control" id="edit_user_ip"
+                                name="user_ip" value="${response.user_ip}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_password" class="form-label">New Password (leave blank to keep current)</label>
+                            <input type="password" class="form-control" id="edit_password" name="password">
+                        </div>
+                        ${response.is_admin ? `
+                        <div class="mb-3">
+                            <label for="edit_role" class="form-label">Role</label>
+                            <select class="form-select" id="edit_role" name="role" required>
+                                <option value="user" ${response.role === 'user' ? 'selected' : ''}>User</option>
+                                <option value="admin" ${response.role === 'admin' ? 'selected' : ''}>Admin</option>
+                            </select>
+                        </div>
+                        ` : ''}
+                    `;
+                    
+                    $('#editUserBody').html(editFormHtml);
+                },
+                error: function(xhr) {
+                    let errorMsg = 'Failed to load user details';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    $('#editUserBody').html(`
+                        <div class="alert alert-danger">
+                            <p>${errorMsg}</p>
+                            <p class="small">Status: ${xhr.status}</p>
+                        </div>
+                    `);
+                }
+            });
+        });
+ 
+        // Delete user handler
+        $(document).on('click', '.delete-user', function() {
+            const userId = $(this).data('user-id');
+            const $row = $(this).closest('tr');
+            
+            if (!confirm(`Are you sure you want to delete this user?`)) return;
+            
+            $.ajax({
+                url: `/users/delete/${userId}`,
+                method: 'POST',
+                success: function(response) {
+                    $row.fadeOut(400, function() { $(this).remove(); });
+                    alert(response.message || 'User deleted successfully');
+                },
+                error: function(xhr) {
+                    const errorMsg = xhr.responseJSON?.error || 'Failed to delete user';
+                    alert(errorMsg);
+                }
+            });
+        });
+ 
+        // Form submission handlers
+        $('#addUserForm').submit(function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = {
+                user_name: $('#user_name').val(),
+                user_ip: $('#user_ip').val(),
+                password: $('#password').val(),
+                role: $('#role').val()
+            };
+ 
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    // Add the new user to the table without page reload
+                    const table = $('#usersTable').DataTable();
+                    table.row.add([
+                        response.user.id,
+                        response.user.user_name,
+                        response.user.user_ip || '-',
+                        `<span class="badge role-badge badge-${response.user.role === 'admin' ? 'admin' : 'user'}">
+                            ${response.user.role}
+                        </span>`,
+                        `<button class="btn btn-sm btn-outline-secondary edit-user"
+                                data-user-id="${response.user.id}">
+                            Edit
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-user"
+                                data-user-id="${response.user.id}">
+                            Delete
+                        </button>`
+                    ]).draw(false);
+                    
+                    // Show success message
+                    alert(response.message);
+                    
+                    // Reset form and close modal
+                    $('#addUserForm')[0].reset();
+                    $('#addUserModal').modal('hide');
+ 
+                    setTimeout(() => {
+                        window.location.href = window.location.href;
+                    }, 500);
+                },
+                error: function(xhr) {
+                    let errorMsg = 'Failed to add user';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    alert(errorMsg);
+                }
+            });
+        });
+ 
+        $('#editUserForm').submit(function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = {
+                user_name: $('#edit_user_name').val(),
+                user_ip: $('#edit_user_ip').val(),
+                password: $('#edit_password').val(),
+                role: $('#edit_role').val()
+            };
+ 
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    // Find and update the row in the table
+                    const table = $('#usersTable').DataTable();
+                    const row = table.row(`tr:has(button[data-user-id="${response.user.id}"])`);
+                    
+                    if (row.length) {
+                        row.data([
+                            response.user.id,
+                            response.user.user_name,
+                            response.user.user_ip || '-',
+                            `<span class="badge role-badge badge-${response.user.role === 'admin' ? 'admin' : 'user'}">
+                                ${response.user.role}
+                            </span>`,
+                            `<button class="btn btn-sm btn-outline-secondary edit-user"
+                                    data-user-id="${response.user.id}">
+                                Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-user"
+                                    data-user-id="${response.user.id}">
+                                Delete
+                            </button>`
+                        ]).draw(false);
+                    }
+                    
+                    alert(response.message);
+                    $('#editUserModal').modal('hide');
+                },
+                error: function(xhr) {
+                    let errorMsg = 'Failed to update user';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    alert(errorMsg);
+                }
+            });
+        });
+    });
+    </script>
+</body>
+</html>
+{% endblock %}
+ 

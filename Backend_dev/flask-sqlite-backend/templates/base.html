@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Device Manager{% endblock %}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #121212;
+            --secondary-bg: #1e1e1e;
+            --accent-orange: #ff6a00;
+            --accent-blue: #1281d6;
+            --text-primary: #1281d6;
+            --text-secondary: #cccccc;
+            --border-color: #333333;
+        }
+        
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        
+        .nav-link {
+        
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 16px;
+            margin: 0 5px;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-orange);
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 10px rgba(255, 106, 0, 0.5);
+        }
+        
+        .nav-link.active {
+            background-color: var(--accent-orange);
+            color: #000;
+            border-color: var(--accent-orange);
+        }
+        
+        .card {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-orange);
+            border-color: var(--accent-orange);
+            color: #000;
+        }
+        
+        .btn-outline-primary {
+            color: var(--accent-orange);
+            border-color: var(--accent-orange);
+        }
+        
+        .btn-outline-secondary {
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+        
+        .card:hover, .btn-primary:hover {
+            box-shadow: 0 0 15px rgba(255, 106, 0, 0.7);
+        }
+        
+        .btn-outline-secondary:hover {
+            box-shadow: 0 0 15px rgba(18, 129, 214, 0.5);
+        }
+        
+        .alert {
+            border-radius: 6px;
+        }
+        
+        .flash-message {
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+        
+        .flash-message.success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .flash-message.error {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .flash-message.warning {
+            background-color: #ffc107;
+            color: black;
+        }
+        
+        .flash-message.info {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .nav-link.orange {
+            color:white !important;
+        }
+ 
+        
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg mb-4">
+  <div class="container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <!-- Devices Tab -->
+        <li class="nav-item">
+          <a class="nav-link  orange {% if request.endpoint == 'device.index' %}active{% endif %}"
+             href="{{ url_for('device.index') }}">
+            <i class="fas fa-server me-2"></i> Devices
+          </a>
+        </li>
+        
+        
+        <!-- Users Tab (Admin Only) -->
+        {% if current_user.is_authenticated and current_user.role == 'admin' %}
+        <li class="nav-item">
+          <a class="nav-link orange {% if request.endpoint == 'user.index' %}active{% endif %}"
+             href="{{ url_for('user.index') }}">
+            <i class="fas fa-users me-2"></i> Users
+          </a>
+        </li>
+        {% endif %}
+        
+        <!-- Reservations Tab -->
+        {% if current_user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link orange {% if request.endpoint == 'reservation.view_reservations' %}active{% endif %}"
+             href="{{ url_for('reservation.view_reservations') }}">
+            <i class="fas fa-calendar-alt me-2"></i> Reservations
+          </a>
+        </li>
+        
+        <!-- History Tab -->
+        <li class="nav-item">
+          <a class="nav-link orange {% if request.endpoint == 'history.index' %}active{% endif %}"
+             href="{{ url_for('history.index') }}">
+            <i class="fas fa-history me-2"></i> History
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+ 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    {% block content %}{% endblock %}
+ 
+    
+ 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+ 

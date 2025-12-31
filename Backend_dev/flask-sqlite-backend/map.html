@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Laboratory Monitoring System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --secondary-color: #2c3e50;
+      --accent-color: #e74c3c;
+      --wall-color: #5d6d7e;
+      --floor-color: #f8f9fa;
+      --path-color: #e9ecef;
+      --table-color: #6c757d;
+      --device-color: #3a4a5f;
+      --available: #2ecc71;
+      --in-use: #f39c12;
+      --maintenance: #e74c3c;
+      --text-dark: #343a40;
+      --text-light: #f8f9fa;
+    }
+    
+    body {
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      background-color: #f0f2f5;
+      color: var(--text-dark);
+      padding: 20px;
+    }
+    
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #dee2e6;
+    }
+    
+    .dashboard-title {
+      font-weight: 600;
+      color: var(--secondary-color);
+      margin: 0;
+    }
+    
+    .dashboard-controls {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .lab-map-container {
+      position: relative;
+      width: 100%;
+      height: 700px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    
+    /* Laboratory Structure */
+    .lab-wall {
+      position: absolute;
+      background-color: var(--wall-color);
+      z-index: 1;
+    }
+    
+    .lab-floor {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      background-color: var(--floor-color);
+      background-image: 
+        linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 0;
+    }
+    
+    /* Walking Paths */
+    .walking-path {
+      position: absolute;
+      background-color: var(--path-color);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+    }
+    
+    .path-horizontal {
+      left: 20px;
+      right: 20px;
+      height: 60px;
+    }
+    
+    .path-vertical {
+      top: 20px;
+      bottom: 20px;
+      width: 60px;
+    }
+    
+    /* Tables */
+    .lab-table {
+      position: absolute;
+      width: 180px;
+      height: 120px;
+      background-color: var(--table-color);
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .lab-table:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+    
+    /* Computer Systems */
+    .device-system {
+      position: relative;
+      width: 100px;
+      height: 80px;
+      background-color: var(--device-color);
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      cursor: move;
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+    
+    .device-system:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    
+    .system-front {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 12px;
+      background-color: #2a3647;
+      border-radius: 0 0 4px 4px;
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
+    }
+    
+    .drive-slot {
+      width: 10px;
+      height: 4px;
+      background-color: #1a1a1a;
+      border-radius: 1px;
+    }
+    
+    .system-status {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: 0 0 6px currentColor;
+    }
+    
+    .status-available { background-color: var(--available); color: var(--available); }
+    .status-in-use { background-color: var(--in-use); color: var(--in-use); }
+    .status-maintenance { background-color: var(--maintenance); color: var(--maintenance); }
+    
+    .device-label {
+      position: absolute;
+      top: -22px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--device-color);
+    }
+    
+    /* Chairs */
+    .chair {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background-color: #495057;
+      border-radius: 3px;
+      z-index: 8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #dee2e6;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+    
+    .chair i {
+      font-size: 18px;
+    }
+    
+    .chair:hover {
+      transform: scale(1.1);
+    }
+    
+    /* Laboratory Layout */
+    #wall-north { top: 0; left: 0; right: 0; height: 20px; }
+    #wall-south { bottom: 0; left: 0; right: 0; height: 20px; }
+    #wall-east { top: 0; right: 0; bottom: 0; width: 20px; }
+    #wall-west { top: 0; left: 0; bottom: 0; width: 20px; }
+    
+    #door-main {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 20px;
+      background-color: #495057;
+      z-index: 2;
+    }
+    
+    /* Path positions */
+    #path-horizontal-1 { top: 33%; }
+    #path-horizontal-2 { top: 66%; }
+    #path-vertical-1 { left: 33%; }
+    #path-vertical-2 { left: 66%; }
+    
+    /* Table positions */
+    #table-1 { top: 15%; left: 15%; }
+    #table-2 { top: 15%; left: 50%; transform: translateX(-50%); }
+    #table-3 { top: 15%; right: 15%; }
+    #table-4 { top: 50%; left: 15%; transform: translateY(-50%); }
+    #table-5 { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    #table-6 { top: 50%; right: 15%; transform: translateY(-50%); }
+    #table-7 { bottom: 15%; left: 15%; }
+    #table-8 { bottom: 15%; left: 50%; transform: translateX(-50%); }
+    #table-9 { bottom: 15%; right: 15%; }
+    
+    /* Chair positions */
+    #chair-1-1 { top: 12%; left: 12%; transform: rotate(45deg); }
+    #chair-1-2 { top: 12%; right: 12%; transform: rotate(-45deg); }
+    #chair-2-1 { top: 12%; left: 45%; transform: rotate(45deg); }
+    #chair-2-2 { top: 12%; right: 45%; transform: rotate(-45deg); }
+    #chair-3-1 { top: 12%; left: 78%; transform: rotate(45deg); }
+    #chair-3-2 { top: 12%; right: 12%; transform: rotate(-45deg); }
+    #chair-4-1 { top: 45%; left: 12%; transform: rotate(-45deg); }
+    #chair-4-2 { top: 45%; right: 12%; transform: rotate(45deg); }
+    #chair-5-1 { top: 45%; left: 45%; transform: rotate(-45deg); }
+    #chair-5-2 { top: 45%; right: 45%; transform: rotate(45deg); }
+    #chair-6-1 { top: 45%; left: 78%; transform: rotate(-45deg); }
+    #chair-6-2 { top: 45%; right: 12%; transform: rotate(45deg); }
+    #chair-7-1 { bottom: 12%; left: 12%; transform: rotate(-45deg); }
+    #chair-7-2 { bottom: 12%; right: 12%; transform: rotate(45deg); }
+    #chair-8-1 { bottom: 12%; left: 45%; transform: rotate(-45deg); }
+    #chair-8-2 { bottom: 12%; right: 45%; transform: rotate(45deg); }
+    #chair-9-1 { bottom: 12%; left: 78%; transform: rotate(-45deg); }
+    #chair-9-2 { bottom: 12%; right: 12%; transform: rotate(45deg); }
+    
+    /* Status Overview Panel */
+    .status-panel {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+      z-index: 100;
+      width: 200px;
+    }
+    
+    .status-panel h6 {
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: var(--secondary-color);
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+    
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    
+    .status-count {
+      font-weight: 600;
+    }
+    
+    /* Device Details Panel */
+    .device-details {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+      z-index: 100;
+      width: 250px;
+      display: none;
+    }
+    
+    .device-details h6 {
+      margin-bottom: 15px;
+      font-weight: 600;
+      color: var(--secondary-color);
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    
+    .detail-label {
+      font-weight: 500;
+      color: #6c757d;
+    }
+    
+    .detail-value {
+      font-weight: 600;
+    }
+    
+    .btn-close-details {
+      background: none;
+      border: none;
+      color: #6c757d;
+      cursor: pointer;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 992px) {
+      .lab-map-container {
+        height: 600px;
+      }
+      
+      .status-panel, .device-details {
+        width: 180px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .lab-map-container {
+        height: 500px;
+      }
+      
+      .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      
+      .dashboard-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .status-panel, .device-details {
+        position: static;
+        width: 100%;
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="dashboard-header">
+      <h1 class="dashboard-title">Laboratory Monitoring Dashboard</h1>
+      <div class="dashboard-controls">
+        <button class="btn btn-primary btn-sm">
+          <i class="fas fa-save me-1"></i>Save Layout
+        </button>
+        <button class="btn btn-outline-secondary btn-sm">
+          <i class="fas fa-sync-alt me-1"></i>Reset View
+        </button>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary active" id="viewGrid">
+            <i class="fas fa-th-large"></i>
+          </button>
+          <button class="btn btn-outline-secondary" id="viewList">
+            <i class="fas fa-list"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="lab-map-container">
+      <!-- Laboratory Structure -->
+      <div id="wall-north" class="lab-wall"></div>
+      <div id="wall-south" class="lab-wall"></div>
+      <div id="wall-east" class="lab-wall"></div>
+      <div id="wall-west" class="lab-wall"></div>
+      <div id="door-main" class="lab-wall"></div>
+      
+      <div class="lab-floor"></div>
+      
+      <!-- Walking Paths -->
+      <div id="path-horizontal-1" class="walking-path path-horizontal"></div>
+      <div id="path-horizontal-2" class="walking-path path-horizontal"></div>
+      <div id="path-vertical-1" class="walking-path path-vertical"></div>
+      <div id="path-vertical-2" class="walking-path path-vertical"></div>
+      
+      <!-- Status Overview Panel -->
+      <div class="status-panel">
+        <h6>System Status Overview</h6>
+        <div class="status-item">
+          <span>Total Devices</span>
+          <span class="status-count">9</span>
+        </div>
+        <div class="status-item">
+          <span><span class="badge bg-success me-1" style="width: 10px; height: 10px;"></span>Available</span>
+          <span class="status-count">5</span>
+        </div>
+        <div class="status-item">
+          <span><span class="badge bg-warning me-1" style="width: 10px; height: 10px;"></span>In Use</span>
+          <span class="status-count">3</span>
+        </div>
+        <div class="status-item">
+          <span><span class="badge bg-danger me-1" style="width: 10px; height: 10px;"></span>Maintenance</span>
+          <span class="status-count">1</span>
+        </div>
+      </div>
+      
+      <!-- Device Details Panel -->
+      <div class="device-details">
+        <h6>Device Details <button class="btn-close-details"><i class="fas fa-times"></i></button></h6>
+        <div class="detail-row">
+          <span class="detail-label">Device ID:</span>
+          <span class="detail-value" id="detail-id">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Status:</span>
+          <span class="detail-value" id="detail-status">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Last Activity:</span>
+          <span class="detail-value" id="detail-activity">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">User:</span>
+          <span class="detail-value" id="detail-user">-</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">IP Address:</span>
+          <span class="detail-value" id="detail-ip">-</span>
+        </div>
+        <button class="btn btn-sm btn-primary w-100 mt-2">View Full Logs</button>
+      </div>
+      
+      <!-- Tables with Devices -->
+      <!-- Row 1 -->
+      <div id="table-1" class="lab-table">
+        <div class="device-system" data-device-id="LAP-001" data-status="available" data-last-activity="2023-06-15 09:23:45" data-user="Unassigned" data-ip="192.168.1.101">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-available"></div>
+          <div class="device-label">LAP-001</div>
+        </div>
+      </div>
+      <div id="chair-1-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-1-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <div id="table-2" class="lab-table">
+        <div class="device-system" data-device-id="LAP-002" data-status="in-use" data-last-activity="2023-06-15 10:15:32" data-user="Dr. Smith" data-ip="192.168.1.102">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+            <div class="drive-slot"></div>
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-in-use"></div>
+          <div class="device-label">LAP-002</div>
+        </div>
+      </div>
+      <div id="chair-2-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-2-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <div id="table-3" class="lab-table">
+        <div class="device-system" data-device-id="LAP-003" data-status="maintenance" data-last-activity="2023-06-14 14:45:11" data-user="Maintenance" data-ip="192.168.1.103">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-maintenance"></div>
+          <div class="device-label">LAP-003</div>
+        </div>
+      </div>
+      <div id="chair-3-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-3-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <!-- Row 2 -->
+      <div id="table-4" class="lab-table">
+        <div class="device-system" data-device-id="LAP-004" data-status="available" data-last-activity="2023-06-15 08:45:22" data-user="Unassigned" data-ip="192.168.1.104">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-available"></div>
+          <div class="device-label">LAP-004</div>
+        </div>
+      </div>
+      <div id="chair-4-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-4-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <div id="table-5" class="lab-table">
+        <div class="device-system" data-device-id="LAP-005" data-status="in-use" data-last-activity="2023-06-15 11:05:18" data-user="Dr. Johnson" data-ip="192.168.1.105">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-in-use"></div>
+          <div class="device-label">LAP-005</div>
+        </div>
+      </div>
+      <div id="chair-5-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-5-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <div id="table-6" class="lab-table">
+        <div class="device-system" data-device-id="LAP-006" data-status="available" data-last-activity="2023-06-15 09:45:33" data-user="Unassigned" data-ip="192.168.1.106">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-available"></div>
+          <div class="device-label">LAP-006</div>
+        </div>
+      </div>
+      <div id="chair-6-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-6-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <!-- Row 3 -->
+      <div id="table-7" class="lab-table">
+        <div class="device-system" data-device-id="LAP-007" data-status="available" data-last-activity="2023-06-15 10:30:15" data-user="Unassigned" data-ip="192.168.1.107">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-available"></div>
+          <div class="device-label">LAP-007</div>
+        </div>
+      </div>
+      <div id="chair-7-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-7-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <div id="table-8" class="lab-table">
+        <div class="device-system" data-device-id="LAP-008" data-status="maintenance" data-last-activity="2023-06-13 16:20:44" data-user="Maintenance" data-ip="192.168.1.108">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-maintenance"></div>
+          <div class="device-label">LAP-008</div>
+        </div>
+      </div>
+      <div id="chair-8-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-8-2" class="chair"><i class="fas fa-chair"></i></div>
+      
+      <div id="table-9" class="lab-table">
+        <div class="device-system" data-device-id="LAP-009" data-status="in-use" data-last-activity="2023-06-15 11:45:27" data-user="Dr. Williams" data-ip="192.168.1.109">
+          <div class="system-front">
+            <div class="drive-slot"></div>
+            <div class="drive-slot"></div>
+          </div>
+          <div class="system-status status-in-use"></div>
+          <div class="device-label">LAP-009</div>
+        </div>
+      </div>
+      <div id="chair-9-1" class="chair"><i class="fas fa-chair"></i></div>
+      <div id="chair-9-2" class="chair"><i class="fas fa-chair"></i></div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"></script>
+  <script>
+    $(function() {
+      // Make devices draggable
+      $(".device-system").draggable({
+        containment: ".lab-map-container",
+        stack: ".device-system",
+        cursor: "move",
+        revert: "invalid",
+        zIndex: 100
+      });
+      
+      // Make tables droppable
+      $(".lab-table").droppable({
+        accept: ".device-system",
+        hoverClass: "border-primary border-2",
+        drop: function(event, ui) {
+          const deviceId = ui.draggable.data("device-id");
+          const table = $(this).attr("id");
+          console.log(`Device ${deviceId} placed on ${table}`);
+          
+          // Center the device on the table
+          ui.draggable.css({
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)"
+          });
+        }
+      });
+      
+      // Device click handler to show details
+      $(".device-system").click(function() {
+        const deviceId = $(this).data("device-id");
+        const status = $(this).data("status");
+        const lastActivity = $(this).data("last-activity");
+        const user = $(this).data("user");
+        const ip = $(this).data("ip");
+        
+        // Update details panel
+        $("#detail-id").text(deviceId);
+        $("#detail-status").html(getStatusBadge(status));
+        $("#detail-activity").text(lastActivity);
+        $("#detail-user").text(user);
+        $("#detail-ip").text(ip);
+        
+        // Show details panel
+        $(".device-details").fadeIn();
+      });
+      
+      // Close details panel
+      $(".btn-close-details").click(function() {
+        $(".device-details").fadeOut();
+      });
+      
+      // View toggle buttons
+      $("#viewGrid").click(function() {
+        $(this).addClass("active");
+        $("#viewList").removeClass("active");
+        // Implement grid view functionality
+      });
+      
+      $("#viewList").click(function() {
+        $(this).addClass("active");
+        $("#viewGrid").removeClass("active");
+        // Implement list view functionality
+      });
+      
+      // Helper function to create status badge
+      function getStatusBadge(status) {
+        let badgeClass = "";
+        let statusText = "";
+        
+        switch(status) {
+          case "available":
+            badgeClass = "badge bg-success";
+            statusText = "Available";
+            break;
+          case "in-use":
+            badgeClass = "badge bg-warning";
+            statusText = "In Use";
+            break;
+          case "maintenance":
+            badgeClass = "badge bg-danger";
+            statusText = "Maintenance";
+            break;
+        }
+        
+        return `<span class="${badgeClass}">${statusText}</span>`;
+      }
+    });
+  </script>
+</body>
+</html>
